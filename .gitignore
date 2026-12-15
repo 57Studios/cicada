@@ -1,0 +1,22 @@
+# Rust
+target/
+app/src-tauri/target/
+ns-core/target/
+
+# Node
+node_modules/
+app/node_modules/
+app/dist/
+
+# Bundled sidecar: built by CI, never committed
+app/src-tauri/binaries/*.exe
+
+# Vendored upstream (fetched, not vendored)
+vendor/DeepFilterNet/
+
+# Measurement artifacts and scratch
+output/
+*.raw
+*.wav
+*.mp3
+.pull-payload.json
