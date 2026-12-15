@@ -12,8 +12,10 @@
 
 mod dsp;
 
+#[cfg(unix)]
 use std::fs::File;
 use std::io::{self, Read, Write};
+#[cfg(unix)]
 use std::os::unix::io::FromRawFd;
 use std::time::Instant;
 
@@ -474,6 +476,10 @@ struct StatsSink {
 
 impl StatsSink {
     fn new(fd: Option<i32>) -> Self {
+        // `--stats-fd` adopts an inherited descriptor so the caller can read
+        // stats without touching stderr. File descriptors are a Unix idea;
+        // elsewhere stats go to stderr, which is what the Windows app reads.
+        #[cfg(unix)]
         let out: Box<dyn Write> = match fd {
             Some(n) => {
                 // SAFETY: the caller promised fd n is open for writing.
@@ -481,6 +487,13 @@ impl StatsSink {
                 Box::new(f)
             }
             None => Box::new(io::stderr()),
+        };
+        #[cfg(not(unix))]
+        let out: Box<dyn Write> = {
+            if fd.is_some() {
+                eprintln!("ns-core: --stats-fd is Unix-only; writing stats to stderr");
+            }
+            Box::new(io::stderr())
         };
         Self { out }
     }
